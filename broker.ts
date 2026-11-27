@@ -58,6 +58,12 @@ db.run(`
   )
 `);
 
+// Additive migration: `seat` = the org seat a session was launched as (AUG_SEAT),
+// so a router can address "the live cto session" without guessing from cwd.
+if (!(db.query("PRAGMA table_info(peers)").all() as { name: string }[]).some((c) => c.name === "seat")) {
+  db.run("ALTER TABLE peers ADD COLUMN seat TEXT");
+}
+
 // Clean up stale peers (PIDs that no longer exist) on startup
 function cleanStalePeers() {
   const peers = db.query("SELECT id, pid FROM peers").all() as { id: string; pid: number }[];
@@ -81,8 +87,8 @@ setInterval(cleanStalePeers, 30_000);
 // --- Prepared statements ---
 
 const insertPeer = db.prepare(`
-  INSERT INTO peers (id, pid, cwd, git_root, tty, summary, registered_at, last_seen)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  INSERT INTO peers (id, pid, cwd, git_root, tty, summary, seat, registered_at, last_seen)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 
 const updateLastSeen = db.prepare(`
@@ -155,7 +161,7 @@ function handleRegister(body: RegisterRequest): RegisterResponse {
     deletePeer.run(existing.id);
   }
 
-  insertPeer.run(id, body.pid, body.cwd, body.git_root, body.tty, body.summary, now, now);
+  insertPeer.run(id, body.pid, body.cwd, body.git_root, body.tty, body.summary, body.seat ?? null, now, now);
   return { id };
 }
 

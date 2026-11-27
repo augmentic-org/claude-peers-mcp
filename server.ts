@@ -277,6 +277,7 @@ mcp.setRequestHandler(CallToolRequestSchema, async (req) => {
             `CWD: ${p.cwd}`,
           ];
           if (p.git_root) parts.push(`Repo: ${p.git_root}`);
+          if (p.seat) parts.push(`Seat: ${p.seat}`);
           if (p.tty) parts.push(`TTY: ${p.tty}`);
           if (p.summary) parts.push(`Summary: ${p.summary}`);
           parts.push(`Last seen: ${p.last_seen}`);
@@ -516,6 +517,7 @@ async function main() {
     git_root: myGitRoot,
     tty,
     summary: initialSummary,
+    seat: process.env.AUG_SEAT || null,
   });
   myId = reg.id;
   log(`Registered as peer ${myId}`);

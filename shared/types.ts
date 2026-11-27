@@ -8,6 +8,8 @@ export interface Peer {
   git_root: string | null;
   tty: string | null;
   summary: string;
+  // Org seat name (AUG_SEAT, set by the seat launcher) — null for untagged sessions.
+  seat?: string | null;
   registered_at: string; // ISO timestamp
   last_seen: string; // ISO timestamp
 }
@@ -29,6 +31,7 @@ export interface RegisterRequest {
   git_root: string | null;
   tty: string | null;
   summary: string;
+  seat?: string | null;
 }
 
 export interface RegisterResponse {
